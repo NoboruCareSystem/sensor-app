@@ -23,7 +23,7 @@
 html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,input{-webkit-appearance:none;appearance:none;border-radius:0;font:inherit}
 input[type=range]{-webkit-appearance:auto;appearance:auto}
-body{background:#0f1a14;font-family:NoboruAlte,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;overflow:hidden}
+body{font-family:NoboruAlte,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;display:grid;place-items:center;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
 :focus-visible{outline:calc(2 * var(--u)) solid currentColor;outline-offset:calc(2 * var(--u))}
 [hidden]{display:none!important}
@@ -253,7 +253,19 @@ input[type=range]{width:100%;height:calc(44 * var(--u));accent-color:var(--solid
 .sabbia .home .card.call{background:#cf9a78}
 .home .card.call .why{font-weight:700}
 .home .card.call .rk{background:rgba(255,255,255,.24)}
+/* app installata sull'iPhone: iOS calcola l'altezza senza la fascia dell'orologio e lascia una
+   striscia in basso. Qui si usa l'altezza reale dello schermo (--full, impostata dallo script). */
+html{background:#1c2a1d}
+html.sabbia-bg{background:#e0dcd2}
+@media(min-width:521px){html,html.sabbia-bg{background:#0f1a14}}
+html.app,html.app body{height:var(--full);background:inherit}
+html.app .phone{bottom:auto;height:var(--full)}
 </style>
+<script>
+{const E=document.documentElement,app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const fit=()=>{const ios=navigator.standalone===true,up=innerHeight>=innerWidth;E.style.setProperty('--full',Math.max(innerHeight,ios?(up?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):0)+'px')};
+if(app){E.classList.add('app');fit();addEventListener('resize',fit);addEventListener('pageshow',fit);setTimeout(fit,400)}}
+</script>
 </head>
 <body>
 <div class="phone" id="phone">
@@ -514,7 +526,7 @@ function status(){
 function render(){
   const {p,k}=route(),key=location.hash;
   if(p)selected=p.id;
-  document.documentElement.lang=lang;$('phone').classList.toggle('sabbia',sand);
+  document.documentElement.lang=lang;$('phone').classList.toggle('sabbia',sand);document.documentElement.classList.toggle('sabbia-bg',sand);
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.a===lang));
   $('nav').innerHTML=p?`<button class="mbtn" data-a="back" aria-label="${t('Indietro','Back')}">${svg('<path d="M14 6l-6 6 6 6"/>')}</button>`:`<button class="mbtn" data-a="menu" aria-label="Menu">${svg('<path d="M5 9h14M5 15h9"/>')}</button>`;
   $('menu').innerHTML=`<button data-a="sand">${svg('<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>')}${sand?t('Sfondo prato','Meadow background'):t('Sfondo sabbia','Sand background')}</button>`;
